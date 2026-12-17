@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100812">
+<title>A Little World For You</title>
+<style>
+  :root {
+    --pink: #ff8fbd;
+    --pink-soft: #ffd3e5;
+    --gold: #f7d18a;
+    --bg: #100812;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff1f7;
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(ellipse at 50% 12%, rgba(111, 35, 76, .38), transparent 48%),
+      radial-gradient(ellipse at 8% 90%, rgba(115, 37, 63, .22), transparent 38%),
+      linear-gradient(145deg, #080509, #1b0c1b 55%, #09060d);
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, #ffe7b2 99%, transparent),
+      radial-gradient(2px 2px at 77% 24%, #ffc5dc 99%, transparent),
+      radial-gradient(1px 1px at 60% 76%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 30% 65%, #f6c1d7 99%, transparent);
+    background-size: 190px 190px, 260px 260px, 220px 220px, 300px 300px;
+    animation: twinkle 3.8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: .95; } }
+  .page {
+    min-height: 100vh; position: relative; z-index: 1;
+    display: grid; place-items: center; padding: 28px 16px;
+  }
+  .card {
+    width: min(100%, 540px); text-align: center; position: relative;
+    padding: clamp(30px, 7vw, 54px) clamp(20px, 6vw, 42px);
+    border: 1px solid rgba(255, 197, 220, .28);
+    border-radius: 28px;
+    background: linear-gradient(150deg, rgba(43, 17, 39, .88), rgba(14, 9, 18, .91));
+    box-shadow: 0 0 35px rgba(255, 105, 165, .12), inset 0 0 35px rgba(255,255,255,.025);
+    backdrop-filter: blur(12px);
+  }
+  .ornament { color: var(--gold); letter-spacing: 9px; font-size: 17px; text-shadow: 0 0 15px #f7c879; }
+  h1 {
+    margin: 18px 0 12px; font-size: clamp(38px, 9vw, 62px);
+    line-height: 1.12; font-weight: 500; color: #ffe5bd;
+    text-shadow: 0 0 8px #f3b96c, 0 0 24px rgba(255, 151, 191, .75);
+    animation: titleGlow 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes titleGlow {
+    from { text-shadow: 0 0 7px #f3b96c, 0 0 17px rgba(255,151,191,.35); }
+    to { text-shadow: 0 0 12px #ffe0a4, 0 0 34px rgba(255,112,177,.85); }
+  }
+  h2 { color: var(--pink-soft); font-size: clamp(22px, 5vw, 29px); font-weight: 400; margin: 14px 0; }
+  .intro, .prayer { color: #f4dce8; font-size: 18px; line-height: 1.9; }
+  .intro { max-width: 390px; margin: 18px auto 28px; }
+  .divider { width: 72%; height: 1px; margin: 23px auto; background: linear-gradient(90deg, transparent, #d9a66d, #ff9dc5, transparent); }
+  .heart { color: #ff85b7; text-shadow: 0 0 14px #ff4f9b; font-size: 22px; }
+  button {
+    appearance: none; border: 1px solid rgba(255, 221, 181, .9);
+    color: #fff5f8; font: 600 18px Georgia, serif; letter-spacing: .5px;
+    padding: 15px 36px; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(110deg, #8f174e, #e23f83 52%, #8d174e);
+    box-shadow: 0 0 12px rgba(255, 103, 164, .55), inset 0 1px 8px rgba(255,255,255,.28);
+    transition: transform .2s ease, box-shadow .3s ease;
+    animation: buttonGlow 2.2s ease-in-out infinite alternate;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(255,103,164,.8); }
+  button:active { transform: scale(.97); }
+  @keyframes buttonGlow { to { box-shadow: 0 0 24px rgba(255,103,164,.8), inset 0 1px 8px rgba(255,255,255,.3); } }
+  #prayerScreen { display: none; }
+  .prayer { min-height: 155px; display: grid; place-items: center; margin: 18px 0; font-size: clamp(19px, 4.8vw, 23px); }
+  .fade { animation: fadeIn .7s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .hint { color: #c9a9b9; font-size: 13px; margin-top: 22px; letter-spacing: 1px; }
+  .petal {
+    position: fixed; top: -24px; z-index: 3; pointer-events: none;
+    width: 9px; height: 13px; border-radius: 80% 10% 80% 10%;
+    background: linear-gradient(135deg, #ffd1e2, #d83c78 75%);
+    opacity: .78; filter: drop-shadow(0 0 4px rgba(255,130,180,.4));
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translate3d(var(--drift), 110vh, 0) rotate(580deg); opacity: .08; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="card" aria-live="polite">
+    <div class="ornament">✦ &nbsp; ♡ &nbsp; ✦</div>
+
+    <section id="welcomeScreen">
+      <h1>Assalamualaikum</h1>
+      <h2>A Little World For You</h2>
+      <div class="divider"></div>
+      <p class="intro">A collection of heartfelt prayers, warm wishes, and beautiful words made with care.</p>
+      <div class="heart">♡</div>
+      <br><br>
+      <button type="button" id="startButton">Start &nbsp; ♡</button>
+      <p class="hint">A LITTLE GIFT FROM THE HEART</p>
+    </section>
+
+    <section id="prayerScreen">
+      <h2>My Prayers For You</h2>
+      <div class="divider"></div>
+      <div class="prayer fade" id="prayerText">May Allah fill your days with peace, kindness, and happiness.</div>
+      <div class="heart">♡</div>
+      <br><br>
+      <button type="button" id="nextButton">Next Dua &nbsp; ✧</button>
+      <p class="hint">MADE WITH LOVE</p>
+    </section>
+  </section>
+</main>
+
+<script>
+  const prayers = [
+    "May Allah always keep you safe, happy, and surrounded by goodness. ♡",
+    "May your heart find peace, and may every new day bring you a reason to smile.",
+    "May Allah bless your dreams and guide you toward everything that is good for you.",
+    "May your life be filled with gentle moments, sincere people, and endless blessings.",
+    "May Allah protect you from every worry and make your path easy and bright.",
+    "May happiness find you in unexpected ways, today and always. 🌸",
+    "May Allah grant you strength when life feels difficult and peace in every moment.",
+    "May every prayer you make bring you closer to goodness, hope, and joy.",
+    "May your smile never fade and may your heart always feel loved and appreciated.",
+    "May Allah write beautiful days, peaceful nights, and countless blessings in your future."
+  ];
+
+  let currentPrayer = 0;
+  const welcomeScreen = document.getElementById("welcomeScreen");
+  const prayerScreen = document.getElementById("prayerScreen");
+  const prayerText = document.getElementById("prayerText");
+
+  document.getElementById("startButton").addEventListener("click", () => {
+    welcomeScreen.style.display = "none";
+    prayerScreen.style.display = "block";
+    showPrayer();
+  });
+
+  document.getElementById("nextButton").addEventListener("click", () => {
+    currentPrayer = (currentPrayer + 1) % prayers.length;
+    showPrayer();
+    burstPetals();
+  });
+
+  function showPrayer() {
+    prayerText.classList.remove("fade");
+    void prayerText.offsetWidth;
+    prayerText.textContent = prayers[currentPrayer];
+    prayerText.classList.add("fade");
+  }
+
+  function makePetal() {
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.style.left = Math.random() * 100 + "vw";
+    petal.style.setProperty("--drift", (Math.random() * 130 - 65) + "px");
+    petal.style.animationDuration = (7 + Math.random() * 7) + "s";
+    petal.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    document.body.appendChild(petal);
+    setTimeout(() => petal.remove(), 15000);
+  }
+
+  function burstPetals() {
+    for (let i = 0; i < 12; i++) {
+      setTimeout(makePetal, i * 75);
+    }
+  }
+
+  // A light, continuous drift of small petals.
+  setInterval(makePetal, 850);
+</script>
+</body>
+</html>
